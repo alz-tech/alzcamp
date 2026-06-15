@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>Dashboard - ALZ CodeCamp</title><%- include('../partials/head') %></head>
+<body>
+<div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+<%- include('../partials/nav', {user: true}) %>
+<div class="section" style="padding-top:3rem">
+  <div class="hero-badge">👋 Welcome back</div>
+  <h1 style="font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; margin:1rem 0">Hey, <%= name %> 🏕️</h1>
+  <p style="color:var(--text-secondary); margin-bottom:2.5rem">Your coding journey continues. Keep going — every lesson counts.</p>
+  <div class="cards">
+    <div class="card"><div class="card-icon">🔥</div><h3>Daily Streak</h3><p>Keep learning every day to build your streak. Consistency is everything.</p></div>
+    <div class="card"><div class="card-icon">📚</div><h3>Current Course</h3><p>Your first course is being set up. Check back soon to start learning.</p></div>
+    <div class="card"><div class="card-icon">🏅</div><h3>Certificates</h3><p>Complete your first course to earn your first certificate.</p></div>
+  </div>
+</div>
+<footer>© 2026 ALZ CodeCamp 🏕️ · Built in Nigeria, for Nigeria</footer>
+</body></html>

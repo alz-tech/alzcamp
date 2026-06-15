@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>Career Quiz - ALZ CodeCamp</title><%- include('../partials/head') %></head>
+<body>
+<div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+<div class="auth-page">
+  <div class="quiz-box">
+    <div class="quiz-step active" id="step-1">
+      <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+      <div class="quiz-title">What excites you more? 🤔</div>
+      <div class="quiz-desc">Be honest — there's no wrong answer.</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="selectOption(this,'frontend')"><div class="quiz-opt-icon">🎨</div><div class="quiz-opt-text"><h4>The Look</h4><p>Beautiful designs, colors, animations — making things look amazing</p></div></div>
+        <div class="quiz-option" onclick="selectOption(this,'backend')"><div class="quiz-opt-icon">🧠</div><div class="quiz-opt-text"><h4>The Brain</h4><p>Logic, data, servers — how things work behind the scenes</p></div></div>
+        <div class="quiz-option" onclick="selectOption(this,'fullstack')"><div class="quiz-opt-icon">🚀</div><div class="quiz-opt-text"><h4>Both! I want everything</h4><p>Build complete apps from start to finish</p></div></div>
+      </div>
+      <button class="btn-quiz-next" onclick="nextStep(2)">Continue →</button>
+    </div>
+    <div class="quiz-step" id="step-2">
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+      <div class="quiz-title">Where are you right now? 📍</div>
+      <div class="quiz-desc">We won't waste your time on things you already know.</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="selectOption(this,'beginner')"><div class="quiz-opt-icon">🌱</div><div class="quiz-opt-text"><h4>Total Beginner</h4><p>Never written a single line of code</p></div></div>
+        <div class="quiz-option" onclick="selectOption(this,'learner')"><div class="quiz-opt-icon">📖</div><div class="quiz-opt-text"><h4>I know a little</h4><p>Tried YouTube tutorials or touched HTML before</p></div></div>
+        <div class="quiz-option" onclick="selectOption(this,'intermediate')"><div class="quiz-opt-icon">💻</div><div class="quiz-opt-text"><h4>Intermediate</h4><p>Can build basic projects but want to go deeper</p></div></div>
+      </div>
+      <form action="/quiz" method="POST">
+        <input type="hidden" name="path" id="input-path"/>
+        <input type="hidden" name="level" id="input-level"/>
+        <button type="submit" class="btn-quiz-next">Set Up My Path →</button>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+let selectedPath = 'fullstack', selectedLevel = 'beginner';
+function selectOption(el, value) {
+  el.closest('.quiz-options').querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  if (['frontend','backend','fullstack'].includes(value)) selectedPath = value;
+  else selectedLevel = value;
+  document.getElementById('input-path') && (document.getElementById('input-path').value = selectedPath);
+  document.getElementById('input-level') && (document.getElementById('input-level').value = selectedLevel);
+}
+function nextStep(n) {
+  document.getElementById('input-path').value = selectedPath;
+  document.querySelectorAll('.quiz-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + n).classList.add('active');
+}
+</script>
+</body></html>

@@ -1,0 +1,13 @@
+<nav>
+  <a class="logo" href="/">ALZ <span>CodeCamp</span> 🏕️</a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/dashboard">My Learning</a>
+    <% if (typeof user !== 'undefined' && user) { %>
+      <a href="/auth/logout" class="btn-nav">Logout</a>
+    <% } else { %>
+      <a href="/auth/login" class="btn-nav-ghost">Sign In</a>
+      <a href="/auth/signup" class="btn-nav">Get Started</a>
+    <% } %>
+  </div>
+</nav>

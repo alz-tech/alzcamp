@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>Create Account - ALZ CodeCamp</title><%- include('../partials/head') %></head>
+<body>
+<div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+<div class="auth-page">
+  <div class="auth-box">
+    <a href="/" class="auth-logo">ALZ CodeCamp 🏕️</a>
+    <div class="auth-sub">Your coding journey starts here</div>
+    <% if (error) { %><div class="alert-error"><%= error %></div><% } %>
+    <form action="/auth/signup" method="POST">
+      <div class="form-group"><label>Full Name</label><input type="text" name="fullName" placeholder="e.g. Chukwuemeka Obi" required/></div>
+      <div class="form-group"><label>Email Address</label><input type="email" name="email" placeholder="you@example.com" required/></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" name="phone" placeholder="+234 800 000 0000" required/></div>
+      <div class="form-group"><label>Password</label><input type="password" name="password" placeholder="Create a strong password" required/></div>
+      <button type="submit" class="btn-auth">Create My Account →</button>
+    </form>
+    <div class="wa-note">📱 After signup, you'll join our <strong>WhatsApp community</strong> — required to continue.</div>
+    <div class="auth-footer">Already have an account? <a href="/auth/login">Sign In</a></div>
+  </div>
+</div>
+</body></html>
