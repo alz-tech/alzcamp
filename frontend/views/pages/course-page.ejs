@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title><%= page.title %> — ALZ CodeCamp</title>
+  <%- include('../partials/head') %>
+  <style>
+    * { box-sizing: border-box; }
+
+    /* ── Overall layout ── */
+    .learn-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: calc(100vh - 60px);
+    }
+
+    /* ── Sidebar ── */
+    .learn-sidebar {
+      background: #0b0b1a;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      position: sticky;
+      top: 60px;
+      height: calc(100vh - 60px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .learn-sidebar::-webkit-scrollbar { width: 4px; }
+    .learn-sidebar::-webkit-scrollbar-thumb { background: rgba(124,58,237,.4); border-radius: 4px; }
+
+    .sidebar-course-info {
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .sidebar-back {
+      font-size: .78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      margin-bottom: .7rem;
+      text-decoration: none;
+    }
+    .sidebar-back:hover { color: var(--text-secondary); }
+    .sidebar-course-title {
+      font-size: .92rem;
+      font-weight: 700;
+      margin-bottom: .7rem;
+    }
+    .sidebar-progress-bar {
+      height: 5px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 100px;
+      overflow: hidden;
+      margin-bottom: .35rem;
+    }
+    .sidebar-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-violet), var(--accent-glow));
+      border-radius: 100px;
+      transition: width .4s ease;
+    }
+    .sidebar-progress-label {
+      font-size: .72rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Groups */
+    .sidebar-group-label {
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: .9rem 1.2rem .3rem;
+    }
+    .sidebar-page-link {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .55rem 1.2rem;
+      font-size: .83rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: background .12s;
+      border-right: 3px solid transparent;
+    }
+    .sidebar-page-link:hover {
+      background: rgba(255,255,255,0.03);
+      color: var(--text-primary);
+    }
+    .sidebar-page-link.active {
+      background: rgba(124,58,237,0.1);
+      color: var(--accent-glow);
+      border-right-color: var(--accent-violet);
+      font-weight: 600;
+    }
+    .sidebar-page-link.done { color: var(--text-secondary); }
+    .page-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .6rem;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+    .page-check.done {
+      background: rgba(34,197,94,0.15);
+      border-color: rgba(34,197,94,0.4);
+      color: #4ade80;
+    }
+    .page-check.active {
+      background: rgba(124,58,237,0.2);
+      border-color: var(--accent-violet);
+      color: var(--accent-glow);
+    }
+
+    /* ── Main content area ── */
+    .learn-main {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* top bar */
+    .learn-topbar {
+      position: sticky;
+      top: 60px;
+      z-index: 10;
+      background: rgba(10,10,26,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: .6rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .topbar-breadcrumb {
+      font-size: .8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      flex-wrap: wrap;
+    }
+    .topbar-breadcrumb a { color: var(--text-muted); }
+    .topbar-breadcrumb a:hover { color: var(--text-primary); }
+    .topbar-breadcrumb .sep { opacity: .35; }
+    .topbar-breadcrumb .current { color: var(--text-secondary); }
+    .topbar-done-btn {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      background: rgba(34,197,94,0.1);
+      border: 1px solid rgba(34,197,94,0.3);
+      color: #4ade80;
+      padding: .4rem .9rem;
+      border-radius: 8px;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .topbar-done-btn:hover {
+      background: rgba(34,197,94,0.2);
+      border-color: rgba(34,197,94,.5);
+    }
+    .topbar-done-btn.marked {
+      background: rgba(34,197,94,0.15);
+      border-color: rgba(34,197,94,0.4);
+      cursor: default;
+    }
+
+    /* lesson content wrapper */
+    .lesson-content-wrap {
+      padding: 2.5rem 3rem 3rem;
+      max-width: 860px;
+      flex: 1;
+    }
+
+    /* ── Lesson Typography ── */
+    .lesson-body h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin: 0 0 .5rem;
+      color: var(--text-primary);
+    }
+    .lesson-body h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 2rem 0 .6rem;
+      color: var(--text-primary);
+    }
+    .lesson-body h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 1.5rem 0 .5rem;
+    }
+    .lesson-body p {
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin: 0 0 .9rem;
+    }
+    .lesson-body ul, .lesson-body ol {
+      color: var(--text-secondary);
+      margin: .5rem 0 1rem 1.5rem;
+      line-height: 1.8;
+    }
+    .lesson-body li { margin-bottom: .3rem; }
+    .lesson-body a { color: var(--accent-glow); }
+    .lesson-body strong { color: var(--text-primary); font-weight: 600; }
+
+    /* inline code */
+    .lesson-body p code,
+    .lesson-body li code,
+    .lesson-body td code,
+    .lesson-body th code {
+      background: rgba(165,243,252,0.08);
+      border: 1px solid rgba(165,243,252,0.12);
+      border-radius: 4px;
+      padding: .1rem .4rem;
+      font-family: 'Courier New', monospace;
+      font-size: .84em;
+      color: #a5f3fc;
+    }
+
+    /* code blocks */
+    .lesson-body pre {
+      background: #0d0d1e;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 1.2rem 1.4rem;
+      overflow-x: auto;
+      margin: .5rem 0 1rem;
+      position: relative;
+    }
+    .lesson-body pre code {
+      font-family: 'Courier New', monospace;
+      font-size: .85rem;
+      color: #a5f3fc;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    /* Example boxes */
+    .lesson-body .example {
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 1rem 0 1.3rem;
+    }
+    .lesson-body .example-label {
+      background: rgba(124,58,237,0.15);
+      color: var(--accent-glow);
+      font-size: .75rem;
+      font-weight: 700;
+      padding: .45rem 1rem;
+      border-bottom: 1px solid rgba(124,58,237,0.2);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+    .lesson-body .example pre {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+    }
+    .lesson-body .example.bad {
+      border-color: rgba(239,68,68,0.3);
+    }
+
+    /* render preview box */
+    .lesson-body .render-box {
+      background: white;
+      color: #1a1a2e;
+      border-radius: 0 0 10px 10px;
+      padding: 1rem 1.2rem;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-top: none;
+      font-size: .9rem;
+    }
+    .example + .render-box {
+      margin-top: -1rem;
+      border-top: 1px dashed rgba(124,58,237,0.3);
+    }
+
+    /* Note / tip boxes */
+    .lesson-body .note {
+      background: rgba(59,130,246,0.08);
+      border: 1px solid rgba(59,130,246,0.25);
+      border-radius: 10px;
+      padding: .9rem 1.1rem;
+      margin: .8rem 0 1.2rem;
+      font-size: .9rem;
+      color: var(--text-secondary);
+    }
+    .lesson-body .tip {
+      background: rgba(245,158,11,0.07);
+      border: 1px solid rgba(245,158,11,0.25);
+      border-radius: 10px;
+      padding: .9rem 1.1rem;
+      margin: .8rem 0 1.2rem;
+      font-size: .88rem;
+      color: #fcd34d;
+    }
+
+    /* tables */
+    .lesson-body .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: .8rem 0 1.3rem;
+      font-size: .86rem;
+    }
+    .lesson-body .ref-table th {
+      background: rgba(124,58,237,0.12);
+      color: var(--text-primary);
+      font-weight: 600;
+      text-align: left;
+      padding: .6rem .9rem;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .lesson-body .ref-table td {
+      padding: .6rem .9rem;
+      border: 1px solid rgba(255,255,255,0.06);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+    .lesson-body .ref-table tr:hover td {
+      background: rgba(255,255,255,0.02);
+    }
+
+    /* kbd */
+    .lesson-body kbd {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 5px;
+      padding: .15rem .45rem;
+      font-size: .8rem;
+      font-family: monospace;
+    }
+
+    /* ── Bottom nav ── */
+    .lesson-footer-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 3rem 3rem;
+      max-width: 860px;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-prev, .nav-next {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .75rem 1.3rem;
+      border-radius: 10px;
+      font-size: .85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all .2s;
+    }
+    .nav-prev {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text-secondary);
+    }
+    .nav-prev:hover {
+      border-color: rgba(124,58,237,0.4);
+      color: var(--text-primary);
+    }
+    .nav-next {
+      background: linear-gradient(135deg, var(--accent-violet), var(--accent-purple));
+      color: white;
+      box-shadow: 0 0 20px rgba(124,58,237,0.3);
+      margin-left: auto;
+    }
+    .nav-next:hover { box-shadow: 0 0 30px rgba(124,58,237,0.5); }
+    .nav-label { font-size: .72rem; font-weight: 400; opacity: .7; display: block; }
+    .nav-title { display: block; }
+
+    /* page number badge */
+    .page-num-badge {
+      font-size: .78rem;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 100px;
+      padding: .25rem .7rem;
+      white-space: nowrap;
+    }
+
+    /* ── Mobile ── */
+    .mobile-sidebar-toggle {
+      display: none;
+      align-items: center;
+      gap: .5rem;
+      background: none;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text-secondary);
+      padding: .4rem .8rem;
+      border-radius: 8px;
+      font-size: .8rem;
+      cursor: pointer;
+    }
+    @media (max-width: 768px) {
+      .learn-layout { grid-template-columns: 1fr; }
+      .learn-sidebar {
+        position: fixed;
+        top: 0; left: -280px;
+        width: 270px;
+        height: 100vh;
+        z-index: 200;
+        transition: left .25s ease;
+        top: 0;
+      }
+      .learn-sidebar.open { left: 0; }
+      .mobile-sidebar-toggle { display: flex; }
+      .lesson-content-wrap { padding: 1.2rem 1rem 2rem; }
+      .lesson-footer-nav { padding: 1rem 1rem 2.5rem; }
+      .learn-topbar { padding: .6rem 1rem; }
+      .topbar-breadcrumb { display: none; }
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.6);
+        z-index: 199;
+      }
+      .sidebar-overlay.show { display: block; }
+    }
+  </style>
+</head>
+<body>
+<%- include('../partials/nav', {user: true}) %>
+
+<div class="learn-layout">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="learn-sidebar" id="sidebar">
+    <div class="sidebar-course-info">
+      <a href="/dashboard" class="sidebar-back">← Dashboard</a>
+      <div class="sidebar-course-title">🌐 <%= course.title %></div>
+      <div class="sidebar-progress-bar">
+        <div class="sidebar-progress-fill" id="progressFill" style="width:<%= overallPct %>%"></div>
+      </div>
+      <div class="sidebar-progress-label">
+        <span id="progressLabel"><%= completedCount %>/<%= course.totalPages %> pages</span>
+        <span id="progressPct"><%= overallPct %>%</span>
+      </div>
+    </div>
+
+    <%
+      let lastGroup = '';
+      course.pages.forEach(function(p) {
+        const isDone = progressMap[p.slug] && progressMap[p.slug].completed;
+        const isActive = p.slug === page.slug;
+    %>
+      <% if (p.group !== lastGroup) { lastGroup = p.group; %>
+        <div class="sidebar-group-label"><%= p.group %></div>
+      <% } %>
+      <a href="/learn/<%= course.slug %>/<%= p.slug %>"
+         class="sidebar-page-link <%= isActive ? 'active' : '' %> <%= isDone ? 'done' : '' %>">
+        <div class="page-check <%= isDone ? 'done' : (isActive ? 'active' : '') %>">
+          <%= isDone ? '✓' : (p.index + 1) %>
+        </div>
+        <%= p.title %>
+      </a>
+    <% }) %>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- ══ MAIN ══ -->
+  <div class="learn-main">
+
+    <!-- Top bar -->
+    <div class="learn-topbar">
+      <div style="display:flex;align-items:center;gap:.8rem;">
+        <button class="mobile-sidebar-toggle" onclick="openSidebar()">☰ Menu</button>
+        <nav class="topbar-breadcrumb">
+          <a href="/dashboard">Dashboard</a>
+          <span class="sep">›</span>
+          <a href="/learn/<%= course.slug %>"><%= course.title %></a>
+          <span class="sep">›</span>
+          <span class="current"><%= page.title %></span>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:.8rem;">
+        <span class="page-num-badge"><%= page.index + 1 %> / <%= course.totalPages %></span>
+        <% const alreadyDone = progressMap[page.slug] && progressMap[page.slug].completed; %>
+        <button
+          class="topbar-done-btn <%= alreadyDone ? 'marked' : '' %>"
+          id="doneBtn"
+          onclick="markDone()"
+          <%= alreadyDone ? 'disabled' : '' %>
+        >
+          <% if (alreadyDone) { %>
+            ✓ Completed
+          <% } else { %>
+            ✓ Mark as done
+          <% } %>
+        </button>
+      </div>
+    </div>
+
+    <!-- Lesson content -->
+    <div class="lesson-content-wrap">
+      <div class="lesson-body">
+        <%- page.content %>
+      </div>
+    </div>
+
+    <!-- Bottom prev / next -->
+    <div class="lesson-footer-nav">
+      <% if (page.prev) { %>
+        <a href="/learn/<%= course.slug %>/<%= page.prev.slug %>" class="nav-prev">
+          <span>←</span>
+          <span>
+            <span class="nav-label">Previous</span>
+            <span class="nav-title"><%= page.prev.title %></span>
+          </span>
+        </a>
+      <% } else { %>
+        <span></span>
+      <% } %>
+
+      <% if (page.next) { %>
+        <a href="/learn/<%= course.slug %>/<%= page.next.slug %>" class="nav-next" id="nextBtn">
+          <span>
+            <span class="nav-label">Next</span>
+            <span class="nav-title"><%= page.next.title %></span>
+          </span>
+          <span>→</span>
+        </a>
+      <% } else { %>
+        <a href="/dashboard" class="nav-next">
+          <span>
+            <span class="nav-label">You're done!</span>
+            <span class="nav-title">Back to Dashboard</span>
+          </span>
+          <span>🏆</span>
+        </a>
+      <% } %>
+    </div>
+
+  </div><!-- /learn-main -->
+</div><!-- /learn-layout -->
+
+<script>
+  const COURSE_SLUG = '<%= course.slug %>';
+  const PAGE_SLUG = '<%= page.slug %>';
+  const TOTAL = <%= course.totalPages %>;
+  let currentCount = <%= completedCount %>;
+
+  async function markDone() {
+    const btn = document.getElementById('doneBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    try {
+      const r = await fetch('/api/progress/done', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ courseSlug: COURSE_SLUG, pageSlug: PAGE_SLUG })
+      });
+      const data = await r.json();
+      if (data.success) {
+        btn.textContent = '✓ Completed';
+        btn.classList.add('marked');
+
+        // update sidebar check for this page
+        document.querySelectorAll('.sidebar-page-link.active .page-check').forEach(el => {
+          el.classList.add('done');
+          el.textContent = '✓';
+        });
+        document.querySelector('.sidebar-page-link.active')?.classList.add('done');
+
+        // update progress bar
+        document.getElementById('progressFill').style.width = data.percent + '%';
+        document.getElementById('progressLabel').textContent = data.completedCount + '/' + TOTAL + ' pages';
+        document.getElementById('progressPct').textContent = data.percent + '%';
+
+        // auto advance after 800ms if there's a next page
+        <% if (page.next) { %>
+          setTimeout(() => {
+            window.location.href = '/learn/<%= course.slug %>/<%= page.next.slug %>';
+          }, 800);
+        <% } %>
+      }
+    } catch(e) {
+      btn.disabled = false;
+      btn.textContent = '✓ Mark as done';
+    }
+  }
+
+  function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('sidebarOverlay').classList.add('show');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('show');
+  }
+
+  // keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    <% if (page.prev) { %>
+      if (e.key === 'ArrowLeft') window.location.href = '/learn/<%= course.slug %>/<%= page.prev.slug %>';
+    <% } %>
+    <% if (page.next) { %>
+      if (e.key === 'ArrowRight') window.location.href = '/learn/<%= course.slug %>/<%= page.next.slug %>';
+    <% } %>
+  });
+</script>
+</body>
+</html>
