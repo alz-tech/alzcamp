@@ -8,11 +8,15 @@ router.get('/join-community', requireAuth, quizCtrl.getJoinCommunity);
 router.get('/quiz', requireAuth, quizCtrl.getQuiz);
 router.post('/quiz', requireAuth, quizCtrl.postQuiz);
 router.get('/dashboard', requireAuth, requireQuiz, courseCtrl.getDashboard);
+router.get('/courses', requireAuth, requireQuiz, courseCtrl.getAllCourses);
+
+// Code editor
+router.get('/editor/:courseSlug', requireAuth, requireQuiz, courseCtrl.getCodeEditor);
 
 // Course routes
 router.get('/learn/:courseSlug', requireAuth, requireQuiz, (req, res) => {
-  const slugMap = { 'html': 'html' };
-  const s = slugMap[req.params.courseSlug] || req.params.courseSlug;
+  const slugs = { 'html': 'html', 'javascript': 'javascript' };
+  const s = slugs[req.params.courseSlug] || req.params.courseSlug;
   res.redirect(`/learn/${s}/intro`);
 });
 router.get('/learn/:courseSlug/:pageSlug', requireAuth, requireQuiz, courseCtrl.getCoursePage);

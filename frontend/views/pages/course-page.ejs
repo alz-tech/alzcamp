@@ -345,6 +345,66 @@
       font-family: monospace;
     }
 
+    /* ── Lesson Quiz ── */
+    .lesson-quiz-wrap {
+      margin: 0 3rem 2rem;
+      max-width: 860px;
+      background: rgba(124,58,237,0.07);
+      border: 1px solid rgba(124,58,237,0.25);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .lq-header { margin-bottom: 1.2rem; }
+    .lq-badge {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      background: rgba(124,58,237,.2);
+      border: 1px solid rgba(124,58,237,.35);
+      color: var(--accent-glow);
+      border-radius: 100px;
+      padding: .2rem .7rem;
+      margin-bottom: .7rem;
+    }
+    .lq-header h3 { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+    .lq-options { display: flex; flex-direction: column; gap: .6rem; }
+    .lq-option {
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 10px;
+      padding: .75rem 1.1rem;
+      cursor: pointer;
+      font-size: .87rem;
+      color: var(--text-secondary);
+      transition: all .15s;
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+    }
+    .lq-option:hover { border-color: rgba(124,58,237,.4); color: var(--text-primary); background: rgba(124,58,237,.08); }
+    .lq-option.correct { border-color: rgba(34,197,94,.5); background: rgba(34,197,94,.1); color: #4ade80; }
+    .lq-option.wrong { border-color: rgba(239,68,68,.4); background: rgba(239,68,68,.08); color: #fca5a5; }
+    .lq-option.disabled { pointer-events: none; }
+    .lq-opt-letter {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; font-weight: 700; flex-shrink: 0;
+    }
+    .lq-result {
+      margin-top: 1rem;
+      padding: .85rem 1.1rem;
+      border-radius: 10px;
+      font-size: .88rem;
+      font-weight: 500;
+    }
+    .lq-result.correct { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.3); color: #86efac; }
+    .lq-result.wrong { background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.25); color: #fca5a5; }
+
+    @media (max-width: 768px) { .lesson-quiz-wrap { margin: 0 1rem 1.5rem; } }
+
     /* ── Bottom nav ── */
     .lesson-footer-nav {
       display: flex;
@@ -516,6 +576,18 @@
       </div>
     </div>
 
+    <!-- Lesson Quiz (appears every 3 pages) -->
+    <% if (lessonQuiz !== 'null') { %>
+    <div class="lesson-quiz-wrap" id="lessonQuizSection">
+      <div class="lq-header">
+        <div class="lq-badge">📝 Quick Check</div>
+        <h3 id="lqQuestion"></h3>
+      </div>
+      <div class="lq-options" id="lqOptions"></div>
+      <div class="lq-result" id="lqResult" style="display:none;"></div>
+    </div>
+    <% } %>
+
     <!-- Bottom prev / next -->
     <div class="lesson-footer-nav">
       <% if (page.prev) { %>
@@ -606,6 +678,36 @@
   function closeSidebar() {
     document.getElementById('sidebar').classList.remove('open');
     document.getElementById('sidebarOverlay').classList.remove('show');
+  }
+
+  // ── Lesson Quiz ──
+  const LESSON_QUIZ = <%- lessonQuiz %>;
+  if (LESSON_QUIZ) {
+    const letters = ['A', 'B', 'C', 'D'];
+    document.getElementById('lqQuestion').textContent = LESSON_QUIZ.question;
+    const optContainer = document.getElementById('lqOptions');
+    LESSON_QUIZ.options.forEach((opt, i) => {
+      const btn = document.createElement('div');
+      btn.className = 'lq-option';
+      btn.innerHTML = `<div class="lq-opt-letter">${letters[i]}</div><span>${opt}</span>`;
+      btn.onclick = () => answerQuiz(i, btn);
+      optContainer.appendChild(btn);
+    });
+  }
+
+  function answerQuiz(chosen, btn) {
+    const opts = document.querySelectorAll('.lq-option');
+    opts.forEach(o => o.classList.add('disabled'));
+    const correct = LESSON_QUIZ.answer;
+    const isRight = chosen === correct;
+    btn.classList.add(isRight ? 'correct' : 'wrong');
+    if (!isRight) opts[correct].classList.add('correct');
+    const resultEl = document.getElementById('lqResult');
+    resultEl.className = 'lq-result ' + (isRight ? 'correct' : 'wrong');
+    resultEl.textContent = isRight
+      ? '✓ Correct! Great job — keep going.'
+      : '✗ Not quite. The correct answer is highlighted above. Review the lesson and try again!';
+    resultEl.style.display = 'block';
   }
 
   // keyboard navigation

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Code Editor — <%= course.title %> — ALZ CodeCamp</title>
+  <%- include('../partials/head') %>
+  <style>
+    * { box-sizing: border-box; }
+    body { overflow: hidden; }
+
+    .editor-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: calc(100vh - 60px);
+    }
+
+    /* Left panel */
+    .editor-left {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255,255,255,.07);
+    }
+
+    /* Toolbar */
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .55rem 1rem;
+      background: #0b0b1c;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      gap: .7rem;
+      flex-wrap: wrap;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: .8rem; }
+    .editor-course-badge {
+      font-size: .78rem;
+      font-weight: 700;
+      padding: .28rem .7rem;
+      border-radius: 100px;
+      background: rgba(124,58,237,.15);
+      border: 1px solid rgba(124,58,237,.3);
+      color: var(--accent-glow);
+    }
+    .file-tabs { display: flex; gap: 0; }
+    .file-tab {
+      padding: .35rem .85rem;
+      font-size: .8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .file-tab.active { color: var(--text-primary); border-bottom-color: var(--accent-violet); }
+    .file-tab:hover:not(.active) { color: var(--text-secondary); }
+
+    .btn-run {
+      display: flex; align-items: center; gap: .4rem;
+      background: linear-gradient(135deg, var(--accent-violet), var(--accent-purple));
+      color: white; border: none; padding: .45rem 1rem;
+      border-radius: 8px; font-size: .82rem; font-weight: 700;
+      cursor: pointer; transition: opacity .2s;
+    }
+    .btn-run:hover { opacity: .9; }
+    .btn-clear {
+      background: none; border: 1px solid rgba(255,255,255,.1);
+      color: var(--text-muted); padding: .4rem .85rem;
+      border-radius: 8px; font-size: .78rem; cursor: pointer; transition: all .15s;
+    }
+    .btn-clear:hover { border-color: rgba(239,68,68,.4); color: #fca5a5; }
+
+    /* Code textarea */
+    .code-area-wrap { flex: 1; position: relative; overflow: hidden; }
+    .code-textarea {
+      width: 100%;
+      height: 100%;
+      background: #0d0d1f;
+      color: #a5f3fc;
+      border: none;
+      outline: none;
+      padding: 1.2rem 1.4rem;
+      font-family: 'Courier New', Consolas, monospace;
+      font-size: .87rem;
+      line-height: 1.7;
+      resize: none;
+      tab-size: 2;
+    }
+    .code-file-panel { display: none; width: 100%; height: 100%; }
+    .code-file-panel.active { display: block; }
+
+    /* Right panel — preview/output */
+    .editor-right { display: flex; flex-direction: column; }
+
+    .preview-bar {
+      display: flex; align-items: center; gap: .8rem;
+      padding: .55rem 1rem;
+      background: #0b0b1c;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .preview-label { font-size: .8rem; font-weight: 700; color: var(--text-muted); }
+    .preview-mode-btns { display: flex; gap: 0; }
+    .pmode-btn {
+      padding: .3rem .7rem; font-size: .76rem; font-weight: 600;
+      border: 1px solid rgba(255,255,255,.08); cursor: pointer;
+      background: none; color: var(--text-muted); transition: all .15s;
+    }
+    .pmode-btn:first-child { border-radius: 6px 0 0 6px; }
+    .pmode-btn:last-child { border-radius: 0 6px 6px 0; border-left: none; }
+    .pmode-btn.active { background: rgba(124,58,237,.2); border-color: rgba(124,58,237,.4); color: var(--accent-glow); }
+
+    #htmlPreview {
+      flex: 1;
+      border: none;
+      background: white;
+    }
+    #jsConsole {
+      flex: 1;
+      background: #060612;
+      padding: 1rem 1.2rem;
+      font-family: 'Courier New', monospace;
+      font-size: .83rem;
+      overflow-y: auto;
+      display: none;
+    }
+    .console-line { padding: .2rem 0; border-bottom: 1px solid rgba(255,255,255,.03); }
+    .console-line.log { color: #a5f3fc; }
+    .console-line.error { color: #fca5a5; }
+    .console-line.warn { color: #fcd34d; }
+    .console-prompt { color: var(--text-muted); font-size: .75rem; margin-right: .5rem; }
+
+    /* JS-only: console always shown */
+    .js-mode #htmlPreview { display: none; }
+    .js-mode #jsConsole { display: block; }
+    .js-only-hint { display: none; }
+
+    @media (max-width: 768px) {
+      .editor-layout { grid-template-columns: 1fr; grid-template-rows: 50vh 50vh; }
+      body { overflow: auto; }
+    }
+  </style>
+</head>
+<body>
+<% const isJS = course.slug === 'javascript'; %>
+<%- include('../partials/nav', {user: true}) %>
+
+<div class="editor-layout <%= isJS ? 'js-mode' : '' %>">
+
+  <!-- LEFT: code editor -->
+  <div class="editor-left">
+    <div class="editor-toolbar">
+      <div class="toolbar-left">
+        <span class="editor-course-badge"><%= course.icon %> <%= course.title %></span>
+        <% if (!isJS) { %>
+        <div class="file-tabs">
+          <div class="file-tab active" onclick="switchFile('html', this)">index.html</div>
+          <div class="file-tab" onclick="switchFile('css', this)">style.css</div>
+        </div>
+        <% } else { %>
+        <div class="file-tabs">
+          <div class="file-tab active">script.js</div>
+        </div>
+        <% } %>
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:center;">
+        <button class="btn-clear" onclick="clearEditor()">Clear</button>
+        <button class="btn-run" onclick="runCode()">▶ Run</button>
+      </div>
+    </div>
+
+    <div class="code-area-wrap">
+      <% if (!isJS) { %>
+      <div class="code-file-panel active" id="panel-html">
+        <textarea class="code-textarea" id="htmlCode" spellcheck="false" placeholder="Write your HTML here..." onkeydown="handleTab(event, this)"><% if (!isJS) { %><!DOCTYPE html>
+<html>
+<head>
+  <title>My Page</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>Hello, World!</h1>
+  <p>Edit this code and click Run!</p>
+
+</body>
+</html><% } %></textarea>
+      </div>
+      <div class="code-file-panel" id="panel-css">
+        <textarea class="code-textarea" id="cssCode" spellcheck="false" placeholder="Write your CSS here..." onkeydown="handleTab(event, this)">body {
+  font-family: sans-serif;
+  background: #f0f4ff;
+  color: #1a1a2e;
+  padding: 2rem;
+}
+
+h1 {
+  color: #7c3aed;
+}</textarea>
+      </div>
+      <% } else { %>
+      <textarea class="code-textarea" id="jsCode" spellcheck="false" placeholder="Write your JavaScript here..." onkeydown="handleTab(event, this)">// Welcome to the JavaScript editor!
+// Click Run to execute your code.
+
+const name = "ALZ Camp";
+console.log("Hello from", name);
+
+// Try an array:
+const numbers = [1, 2, 3, 4, 5];
+const doubled = numbers.map(n => n * 2);
+console.log("Doubled:", doubled);
+</textarea>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- RIGHT: preview / output -->
+  <div class="editor-right">
+    <div class="preview-bar">
+      <span class="preview-label"><%= isJS ? '📟 Console' : '👁 Preview' %></span>
+      <% if (!isJS) { %>
+      <div class="preview-mode-btns">
+        <button class="pmode-btn active" id="btnPreview" onclick="showPreview()">Preview</button>
+        <button class="pmode-btn" id="btnConsole" onclick="showConsole()">Console</button>
+      </div>
+      <% } %>
+      <a href="/dashboard" style="margin-left:auto;font-size:.78rem;color:var(--text-muted);">← Dashboard</a>
+    </div>
+    <iframe id="htmlPreview"></iframe>
+    <div id="jsConsole">
+      <div class="console-line" style="color:var(--text-muted);font-size:.76rem;padding-bottom:.5rem;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:.5rem;">ALZ CodeCamp Console — click Run to execute</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const IS_JS = <%= isJS ? 'true' : 'false' %>;
+  let currentFile = 'html';
+
+  function switchFile(type, btn) {
+    document.querySelectorAll('.code-file-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.file-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + type).classList.add('active');
+    btn.classList.add('active');
+    currentFile = type;
+  }
+
+  function showPreview() {
+    document.getElementById('htmlPreview').style.display = '';
+    document.getElementById('jsConsole').style.display = 'none';
+    document.getElementById('btnPreview').classList.add('active');
+    document.getElementById('btnConsole').classList.remove('active');
+  }
+
+  function showConsole() {
+    document.getElementById('htmlPreview').style.display = 'none';
+    document.getElementById('jsConsole').style.display = 'block';
+    document.getElementById('btnPreview').classList.remove('active');
+    document.getElementById('btnConsole').classList.add('active');
+  }
+
+  function handleTab(e, el) {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const s = el.selectionStart, end = el.selectionEnd;
+      el.value = el.value.substring(0, s) + '  ' + el.value.substring(end);
+      el.selectionStart = el.selectionEnd = s + 2;
+    }
+  }
+
+  function clearEditor() {
+    if (IS_JS) {
+      document.getElementById('jsCode').value = '';
+    } else {
+      document.getElementById('htmlCode').value = '';
+      document.getElementById('cssCode').value = '';
+    }
+    clearConsole();
+  }
+
+  function clearConsole() {
+    const c = document.getElementById('jsConsole');
+    c.innerHTML = '<div class="console-line" style="color:var(--text-muted);font-size:.76rem;padding-bottom:.5rem;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:.5rem;">ALZ CodeCamp Console — click Run to execute</div>';
+  }
+
+  function addConsoleLine(text, type = 'log') {
+    const c = document.getElementById('jsConsole');
+    const line = document.createElement('div');
+    line.className = 'console-line ' + type;
+    line.innerHTML = `<span class="console-prompt">></span> ${escapeHtml(String(text))}`;
+    c.appendChild(line);
+    c.scrollTop = c.scrollHeight;
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function runCode() {
+    if (IS_JS) {
+      runJS();
+    } else {
+      runHTML();
+    }
+  }
+
+  function runHTML() {
+    const html = document.getElementById('htmlCode').value;
+    const css = document.getElementById('cssCode').value;
+    const full = html.replace('</head>', `<style>${css}</style></head>`);
+    const frame = document.getElementById('htmlPreview');
+    frame.srcdoc = full;
+    showPreview();
+
+    // intercept console from iframe
+    clearConsole();
+    frame.onload = () => {
+      try {
+        const win = frame.contentWindow;
+        const origLog = win.console.log;
+        win.console.log = (...args) => { addConsoleLine(args.join(' '), 'log'); origLog.apply(win.console, args); };
+        win.console.error = (...args) => { addConsoleLine(args.join(' '), 'error'); };
+        win.console.warn = (...args) => { addConsoleLine(args.join(' '), 'warn'); };
+      } catch(e) {}
+    };
+  }
+
+  function runJS() {
+    clearConsole();
+    const code = document.getElementById('jsCode').value;
+
+    // Patch console
+    const origLog = console.log, origErr = console.error, origWarn = console.warn;
+    console.log = (...args) => { addConsoleLine(args.map(a => typeof a === 'object' ? JSON.stringify(a, null, 2) : a).join(' '), 'log'); origLog(...args); };
+    console.error = (...args) => { addConsoleLine(args.join(' '), 'error'); origErr(...args); };
+    console.warn = (...args) => { addConsoleLine(args.join(' '), 'warn'); origWarn(...args); };
+
+    try {
+      // eslint-disable-next-line no-new-func
+      new Function(code)();
+    } catch(e) {
+      addConsoleLine(e.message, 'error');
+    } finally {
+      console.log = origLog;
+      console.error = origErr;
+      console.warn = origWarn;
+    }
+  }
+
+  // Auto-run HTML on load
+  if (!IS_JS) setTimeout(runCode, 100);
+</script>
+</body>
+</html>

@@ -1,52 +1,142 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><title>Career Quiz - ALZ CodeCamp</title><%- include('../partials/head') %></head>
+<head><title>Get Started - ALZ CodeCamp</title><%- include('../partials/head') %></head>
 <body>
 <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
 <div class="auth-page">
   <div class="quiz-box">
+
+    <!-- Step 1: Goal / path -->
     <div class="quiz-step active" id="step-1">
-      <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
-      <div class="quiz-title">What excites you more? 🤔</div>
-      <div class="quiz-desc">Be honest — there's no wrong answer.</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+      <div class="quiz-title">What's your goal? 🎯</div>
+      <div class="quiz-desc">This helps us recommend the right path.</div>
       <div class="quiz-options">
-        <div class="quiz-option" onclick="selectOption(this,'frontend')"><div class="quiz-opt-icon">🎨</div><div class="quiz-opt-text"><h4>The Look</h4><p>Beautiful designs, colors, animations — making things look amazing</p></div></div>
-        <div class="quiz-option" onclick="selectOption(this,'backend')"><div class="quiz-opt-icon">🧠</div><div class="quiz-opt-text"><h4>The Brain</h4><p>Logic, data, servers — how things work behind the scenes</p></div></div>
-        <div class="quiz-option" onclick="selectOption(this,'fullstack')"><div class="quiz-opt-icon">🚀</div><div class="quiz-opt-text"><h4>Both! I want everything</h4><p>Build complete apps from start to finish</p></div></div>
+        <div class="quiz-option" onclick="selectOption(this,'frontend')">
+          <div class="quiz-opt-icon">🎨</div>
+          <div class="quiz-opt-text"><h4>Build websites</h4><p>Designs, pages, user interfaces — visible stuff</p></div>
+        </div>
+        <div class="quiz-option" onclick="selectOption(this,'backend')">
+          <div class="quiz-opt-icon">🧠</div>
+          <div class="quiz-opt-text"><h4>Build apps & APIs</h4><p>Servers, databases, logic behind the scenes</p></div>
+        </div>
+        <div class="quiz-option" onclick="selectOption(this,'fullstack')">
+          <div class="quiz-opt-icon">🚀</div>
+          <div class="quiz-opt-text"><h4>Everything — full-stack</h4><p>Front end, back end, the whole product</p></div>
+        </div>
       </div>
       <button class="btn-quiz-next" onclick="nextStep(2)">Continue →</button>
     </div>
+
+    <!-- Step 2: What do you already know? -->
     <div class="quiz-step" id="step-2">
-      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
-      <div class="quiz-title">Where are you right now? 📍</div>
-      <div class="quiz-desc">We won't waste your time on things you already know.</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:66%"></div></div>
+      <div class="quiz-title">What do you already know? 📚</div>
+      <div class="quiz-desc">Be honest — you can start any course. No forced order here.</div>
       <div class="quiz-options">
-        <div class="quiz-option" onclick="selectOption(this,'beginner')"><div class="quiz-opt-icon">🌱</div><div class="quiz-opt-text"><h4>Total Beginner</h4><p>Never written a single line of code</p></div></div>
-        <div class="quiz-option" onclick="selectOption(this,'learner')"><div class="quiz-opt-icon">📖</div><div class="quiz-opt-text"><h4>I know a little</h4><p>Tried YouTube tutorials or touched HTML before</p></div></div>
-        <div class="quiz-option" onclick="selectOption(this,'intermediate')"><div class="quiz-opt-icon">💻</div><div class="quiz-opt-text"><h4>Intermediate</h4><p>Can build basic projects but want to go deeper</p></div></div>
+        <div class="quiz-option" onclick="selectOption(this,'beginner')">
+          <div class="quiz-opt-icon">🌱</div>
+          <div class="quiz-opt-text"><h4>Total Beginner</h4><p>Never written a single line of code</p></div>
+        </div>
+        <div class="quiz-option" onclick="selectOption(this,'learner')">
+          <div class="quiz-opt-icon">📖</div>
+          <div class="quiz-opt-text"><h4>I know a little HTML/CSS</h4><p>I've touched tags before, want to go deeper</p></div>
+        </div>
+        <div class="quiz-option" onclick="selectOption(this,'intermediate')">
+          <div class="quiz-opt-icon">⚡</div>
+          <div class="quiz-opt-text"><h4>I know HTML, ready for JavaScript</h4><p>Skip the basics, take me straight to JS</p></div>
+        </div>
       </div>
-      <form action="/quiz" method="POST">
+      <button class="btn-quiz-next" onclick="nextStep(3)">Continue →</button>
+    </div>
+
+    <!-- Step 3: Recommendation + pick your start -->
+    <div class="quiz-step" id="step-3">
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+      <div class="quiz-title">Your recommended start 🗺</div>
+      <div class="quiz-desc" id="recDesc">Based on your answers:</div>
+
+      <div id="recCard" style="background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.25);border-radius:14px;padding:1.2rem 1.4rem;margin:1rem 0 1.2rem;display:flex;align-items:center;gap:1rem;">
+        <div id="recIcon" style="font-size:2.2rem;"></div>
+        <div>
+          <div id="recTitle" style="font-size:1rem;font-weight:700;margin-bottom:.25rem;"></div>
+          <div id="recSub" style="font-size:.82rem;color:var(--text-secondary);"></div>
+        </div>
+      </div>
+
+      <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:.6rem;text-align:center;">…or pick any course to start with:</div>
+      <div class="quiz-options" style="gap:.5rem;">
+        <div class="quiz-option" onclick="selectOption(this,'html'); selectStartCourse('html')">
+          <div class="quiz-opt-icon" style="font-size:1.4rem;">🌐</div>
+          <div class="quiz-opt-text"><h4 style="font-size:.9rem;">HTML Tutorial</h4><p style="font-size:.78rem;">The language of web pages</p></div>
+        </div>
+        <div class="quiz-option" onclick="selectOption(this,'javascript'); selectStartCourse('javascript')">
+          <div class="quiz-opt-icon" style="font-size:1.4rem;">⚡</div>
+          <div class="quiz-opt-text"><h4 style="font-size:.9rem;">JavaScript Tutorial</h4><p style="font-size:.78rem;">Make the web interactive</p></div>
+        </div>
+      </div>
+
+      <form action="/quiz" method="POST" id="quizForm">
         <input type="hidden" name="path" id="input-path"/>
         <input type="hidden" name="level" id="input-level"/>
-        <button type="submit" class="btn-quiz-next">Set Up My Path →</button>
+        <button type="submit" class="btn-quiz-next" style="margin-top:1rem;">Let's Go →</button>
       </form>
     </div>
   </div>
 </div>
+
 <script>
-let selectedPath = 'fullstack', selectedLevel = 'beginner';
+let selectedPath = 'fullstack', selectedLevel = 'beginner', startCourse = 'html';
+
+const REC = {
+  beginner: { icon: '🌐', title: 'Start with HTML Tutorial', sub: 'HTML is the foundation. Build up from here.' },
+  learner:  { icon: '🌐', title: 'Continue with HTML Tutorial', sub: 'Sharpen your HTML before adding JavaScript.' },
+  intermediate: { icon: '⚡', title: 'Jump into JavaScript Tutorial', sub: 'You\'re ready. Skip straight to JS.' }
+};
+
 function selectOption(el, value) {
   el.closest('.quiz-options').querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
   el.classList.add('selected');
-  if (['frontend','backend','fullstack'].includes(value)) selectedPath = value;
-  else selectedLevel = value;
-  document.getElementById('input-path') && (document.getElementById('input-path').value = selectedPath);
-  document.getElementById('input-level') && (document.getElementById('input-level').value = selectedLevel);
+  if (['frontend','backend','fullstack'].includes(value)) {
+    selectedPath = value;
+  } else if (['beginner','learner','intermediate'].includes(value)) {
+    selectedLevel = value;
+  } else {
+    // course selection on step 3
+  }
+  document.getElementById('input-path').value = selectedPath;
+  document.getElementById('input-level').value = selectedLevel;
 }
+
+function selectStartCourse(slug) {
+  startCourse = slug;
+}
+
 function nextStep(n) {
   document.getElementById('input-path').value = selectedPath;
+  document.getElementById('input-level').value = selectedLevel;
   document.querySelectorAll('.quiz-step').forEach(s => s.classList.remove('active'));
   document.getElementById('step-' + n).classList.add('active');
+  if (n === 3) buildRec();
 }
+
+function buildRec() {
+  const r = REC[selectedLevel] || REC.beginner;
+  document.getElementById('recIcon').textContent = r.icon;
+  document.getElementById('recTitle').textContent = r.title;
+  document.getElementById('recSub').textContent = r.sub;
+  // Pre-select the matching course option
+  const slug = selectedLevel === 'intermediate' ? 'javascript' : 'html';
+  selectStartCourse(slug);
+}
+
+// After form submit, redirect to chosen start course
+document.getElementById('quizForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  await fetch('/quiz', { method: 'POST', body: new URLSearchParams(fd) });
+  window.location.href = '/learn/' + startCourse + '/intro';
+});
 </script>
-</body></html>
+</body>
+</html>

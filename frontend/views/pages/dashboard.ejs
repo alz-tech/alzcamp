@@ -6,7 +6,7 @@
   <style>
     .dash-wrap { max-width: 1100px; margin: 0 auto; padding: 2rem; }
 
-    /* top */
+    /* header */
     .dash-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 2.5rem; }
     .dash-greet h1 { font-size: 1.55rem; font-weight: 800; }
     .dash-greet p { color: var(--text-secondary); font-size: .88rem; margin-top: .25rem; }
@@ -15,12 +15,17 @@
     .streak-pill .num { font-size: 1.2rem; font-weight: 800; color: #f59e0b; }
     .streak-pill .lbl { font-size: .75rem; color: var(--text-muted); }
 
-    /* section labels */
     .sec-label { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 1rem; }
 
-    /* course cards */
+    /* stats */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2.5rem; }
+    .stat-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 1.1rem 1.3rem; }
+    .stat-card .s-val { font-size: 1.6rem; font-weight: 800; color: var(--text-primary); }
+    .stat-card .s-lbl { font-size: .75rem; color: var(--text-muted); margin-top: .2rem; }
+
+    /* active course cards */
     .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.4rem; margin-bottom: 3rem; }
-    .course-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 1.5rem; transition: border-color .2s, transform .2s; }
+    .course-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 1.5rem; transition: border-color .2s, transform .2s; position: relative; }
     .course-card:hover { border-color: var(--accent-purple); transform: translateY(-2px); }
     .course-card-top { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.1rem; }
     .course-card-icon { font-size: 2rem; flex-shrink: 0; }
@@ -31,32 +36,19 @@
     .prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent-violet), var(--accent-glow)); border-radius: 100px; transition: width .5s; }
     .prog-meta { display: flex; justify-content: space-between; font-size: .75rem; color: var(--text-muted); margin-bottom: 1.1rem; }
     .btn-course { display: block; text-align: center; padding: .65rem; border-radius: 10px; font-size: .84rem; font-weight: 600; transition: all .2s; }
-    .btn-start { background: linear-gradient(135deg, var(--accent-violet), var(--accent-purple)); color: white; }
     .btn-continue { background: rgba(124,58,237,.12); border: 1px solid rgba(124,58,237,.3); color: var(--accent-glow); }
     .btn-continue:hover { background: rgba(124,58,237,.2); }
+    .btn-done { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.3); color: #4ade80; }
 
-    /* topic table */
-    .topics-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; overflow: hidden; }
-    .topics-card-head { padding: 1rem 1.4rem; border-bottom: 1px solid var(--card-border); display: flex; align-items: center; justify-content: space-between; }
-    .topics-card-head h3 { font-size: .93rem; font-weight: 700; }
-    .topics-list { list-style: none; }
-    .topic-row { display: flex; align-items: center; gap: .9rem; padding: .75rem 1.4rem; border-bottom: 1px solid rgba(255,255,255,.03); transition: background .12s; }
-    .topic-row:last-child { border-bottom: none; }
-    .topic-row:hover { background: rgba(255,255,255,.025); }
-    .topic-dot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .65rem; flex-shrink: 0; border: 1.5px solid rgba(255,255,255,.1); color: var(--text-muted); }
-    .topic-dot.done { background: rgba(34,197,94,.12); border-color: rgba(34,197,94,.35); color: #4ade80; }
-    .topic-dot.locked { opacity: .4; }
-    .topic-info { flex: 1; }
-    .topic-info .t-title { font-size: .84rem; font-weight: 500; }
-    .topic-info .t-group { font-size: .72rem; color: var(--text-muted); }
-    .topic-action { font-size: .76rem; font-weight: 600; color: var(--accent-glow); white-space: nowrap; }
-    .topic-action.locked-lbl { color: var(--text-muted); }
+    .editor-link { display: flex; align-items: center; gap: .4rem; font-size: .75rem; color: var(--text-muted); margin-top: .6rem; padding: .4rem .7rem; border-radius: 7px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.05); transition: all .2s; text-align: center; justify-content: center; }
+    .editor-link:hover { color: var(--accent-glow); border-color: rgba(124,58,237,.3); }
 
-    /* stats row */
-    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2.5rem; }
-    .stat-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 1.1rem 1.3rem; }
-    .stat-card .s-val { font-size: 1.6rem; font-weight: 800; color: var(--text-primary); }
-    .stat-card .s-lbl { font-size: .75rem; color: var(--text-muted); margin-top: .2rem; }
+    /* empty state */
+    .empty-state { text-align: center; padding: 4rem 2rem; background: var(--card-bg); border: 1px dashed var(--card-border); border-radius: 20px; margin-bottom: 3rem; }
+    .empty-state .es-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+    .empty-state h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: .5rem; }
+    .empty-state p { color: var(--text-secondary); font-size: .9rem; margin-bottom: 1.5rem; }
+    .btn-explore { display: inline-flex; align-items: center; gap: .5rem; background: linear-gradient(135deg, var(--accent-violet), var(--accent-purple)); color: white; padding: .75rem 1.5rem; border-radius: 10px; font-size: .9rem; font-weight: 600; }
 
     @media (max-width: 600px) { .dash-wrap { padding: 1rem; } }
   </style>
@@ -73,40 +65,52 @@
       <h1>Welcome back, <%= name.split(' ')[0] %> 👋</h1>
       <p>Keep going — one page a day builds a developer.</p>
     </div>
-    <div class="streak-pill">
-      <span class="fire">🔥</span>
-      <span class="num"><%= streak %></span>
-      <span class="lbl">day streak</span>
+    <div style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;">
+      <a href="/courses" style="font-size:.84rem;color:var(--text-muted);border:1px solid var(--card-border);padding:.5rem 1rem;border-radius:8px;transition:all .2s;" onmouseover="this.style.color='var(--accent-glow)'" onmouseout="this.style.color='var(--text-muted)'">Browse All Courses →</a>
+      <div class="streak-pill">
+        <span class="fire">🔥</span>
+        <span class="num"><%= streak %></span>
+        <span class="lbl">day streak</span>
+      </div>
     </div>
   </div>
 
-  <!-- Stats -->
+  <!-- Stats (only if enrolled in at least one course) -->
+  <% if (courseCards.length > 0) { %>
   <div class="stats-row">
-    <% const c = courseCards[0] || {}; %>
     <div class="stat-card">
-      <div class="s-val"><%= c.completedPages || 0 %></div>
+      <div class="s-val"><%= totalCompleted %></div>
       <div class="s-lbl">Pages completed</div>
     </div>
     <div class="stat-card">
-      <div class="s-val"><%= c.totalPages || 0 %></div>
-      <div class="s-lbl">Total pages</div>
+      <div class="s-val"><%= courseCards.length %></div>
+      <div class="s-lbl">Active courses</div>
     </div>
     <div class="stat-card">
-      <div class="s-val"><%= c.percent || 0 %>%</div>
-      <div class="s-lbl">Course progress</div>
+      <div class="s-val"><%= totalPages > 0 ? Math.round((totalCompleted / totalPages) * 100) : 0 %>%</div>
+      <div class="s-lbl">Overall progress</div>
     </div>
     <div class="stat-card">
       <div class="s-val"><%= streak %></div>
       <div class="s-lbl">Day streak 🔥</div>
     </div>
   </div>
+  <% } %>
 
-  <!-- Course cards -->
-  <div class="sec-label">Your Courses</div>
+  <!-- Active course tracking -->
+  <div class="sec-label">Your Active Courses</div>
+
+  <% if (courseCards.length === 0) { %>
+  <div class="empty-state">
+    <div class="es-icon">🚀</div>
+    <h2>No courses started yet</h2>
+    <p>Pick a course that matches what you already know and start from wherever makes sense for you.</p>
+    <a href="/courses" class="btn-explore">Explore Courses →</a>
+  </div>
+  <% } else { %>
   <div class="course-grid">
     <% courseCards.forEach(function(course) {
        const firstPage = course.pages[0];
-       const lastDone = course.pages.slice(0, course.completedPages).pop();
        const nextPage = course.pages[course.completedPages] || firstPage;
     %>
     <div class="course-card">
@@ -117,74 +121,23 @@
           <span class="level-tag"><%= course.level %></span>
         </div>
       </div>
-      <p class="course-desc"><%= course.description %></p>
       <div class="prog-bar"><div class="prog-fill" style="width:<%= course.percent %>%"></div></div>
       <div class="prog-meta">
         <span><%= course.completedPages %>/<%= course.totalPages %> pages</span>
         <span><%= course.percent %>%</span>
       </div>
-      <% if (!course.enrolled || course.percent === 0) { %>
-        <a href="/learn/<%= course.slug %>/<%= firstPage.slug %>" class="btn-course btn-start">Start Course →</a>
-      <% } else if (course.percent === 100) { %>
-        <a href="/learn/<%= course.slug %>/<%= firstPage.slug %>" class="btn-course btn-continue">Review Course ✓</a>
+      <% if (course.percent === 100) { %>
+        <a href="/learn/<%= course.slug %>/<%= firstPage.slug %>" class="btn-course btn-done">✓ Completed — Review</a>
       <% } else { %>
         <a href="/learn/<%= course.slug %>/<%= nextPage.slug %>" class="btn-course btn-continue">Continue: <%= nextPage.title %> →</a>
       <% } %>
+      <a href="/editor/<%= course.slug %>" class="editor-link">⚡ Open Code Editor</a>
     </div>
     <% }) %>
-
-    <!-- Coming soon placeholder -->
-    <div class="course-card" style="opacity:.5; pointer-events:none;">
-      <div class="course-card-top">
-        <div class="course-card-icon">🎨</div>
-        <div class="course-card-meta">
-          <h3>CSS Tutorial</h3>
-          <span class="level-tag">Beginner</span>
-        </div>
-      </div>
-      <p class="course-desc">Make your pages beautiful with colors, fonts, layouts and animations.</p>
-      <div class="prog-bar"><div class="prog-fill" style="width:0%"></div></div>
-      <div class="prog-meta"><span>Coming soon</span></div>
-      <span class="btn-course btn-continue" style="text-align:center;display:block">🔒 Finish HTML first</span>
-    </div>
-  </div>
-
-  <!-- Page list -->
-  <% if (courseCards[0]) { const html = courseCards[0]; %>
-  <div class="sec-label">HTML Tutorial — All Pages</div>
-  <div class="topics-card">
-    <div class="topics-card-head">
-      <h3>🌐 <%= html.title %></h3>
-      <span style="font-size:.8rem;color:var(--text-muted);"><%= html.completedPages %>/<%= html.totalPages %> pages done</span>
-    </div>
-    <ul class="topics-list">
-      <% html.pages.forEach(function(p, i) {
-         const isDone = html.completedPages > i;
-         const isCurrent = html.completedPages === i;
-         const isLocked = i > html.completedPages;
-      %>
-      <li class="topic-row">
-        <div class="topic-dot <%= isDone ? 'done' : (isLocked ? 'locked' : '') %>">
-          <%= isDone ? '✓' : (i + 1) %>
-        </div>
-        <div class="topic-info">
-          <div class="t-title"><%= p.title %></div>
-          <div class="t-group"><%= p.group %></div>
-        </div>
-        <% if (isDone) { %>
-          <a href="/learn/<%= html.slug %>/<%= p.slug %>" class="topic-action">Review</a>
-        <% } else if (isCurrent) { %>
-          <a href="/learn/<%= html.slug %>/<%= p.slug %>" class="topic-action">▶ Start</a>
-        <% } else { %>
-          <span class="topic-action locked-lbl">🔒</span>
-        <% } %>
-      </li>
-      <% }) %>
-    </ul>
   </div>
   <% } %>
 
-</div><!-- /dash-wrap -->
+</div>
 
 <footer style="margin-top:4rem; padding:1.5rem; text-align:center; font-size:.8rem; color:var(--text-muted);">
   © 2026 ALZ CodeCamp 🏕 · Built in Nigeria, for Nigeria

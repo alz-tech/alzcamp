@@ -11,7 +11,8 @@ exports.postQuiz = async (req, res) => {
     const { path, level } = req.body;
     await User.updateQuiz(req.session.userId, path, level);
     req.session.completedQuiz = true;
-    res.redirect('/dashboard');
+    // JS on client handles navigation to chosen course; this is the server fallback
+    res.redirect('/courses');
   } catch (err) {
     console.error(err);
     res.redirect('/quiz');
